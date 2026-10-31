@@ -1,0 +1,212 @@
+{
+  "version": 1,
+  "cli": {
+    "analytics": false
+  },
+  "projects": {
+    "pocket": {
+      "projectType": "application",
+      "root": "pocket",
+      "sourceRoot": "pocket",
+      "architect": {
+        "build": {
+          "builder": "@angular/build:application",
+          "options": {
+            "browser": "pocket/main.ts",
+            "index": "pocket/index.html",
+            "tsConfig": "pocket/tsconfig.json",
+            "styles": [
+              "shared/base.css",
+              "pocket/styles.css"
+            ],
+            "outputPath": "dist/pocket",
+            "outputHashing": "all",
+            "budgets": [
+              {
+                "type": "initial",
+                "maximumWarning": "700kB",
+                "maximumError": "1MB"
+              }
+            ]
+          }
+        },
+        "serve": {
+          "builder": "@angular/build:dev-server",
+          "options": {
+            "buildTarget": "pocket:build"
+          }
+        }
+      }
+    },
+    "gazette": {
+      "projectType": "application",
+      "root": "gazette",
+      "sourceRoot": "gazette",
+      "architect": {
+        "build": {
+          "builder": "@angular/build:application",
+          "options": {
+            "browser": "gazette/main.ts",
+            "index": "gazette/index.html",
+            "tsConfig": "gazette/tsconfig.json",
+            "styles": [
+              "shared/base.css",
+              "gazette/styles.css"
+            ],
+            "outputPath": "dist/gazette",
+            "outputHashing": "all",
+            "budgets": [
+              {
+                "type": "initial",
+                "maximumWarning": "700kB",
+                "maximumError": "1MB"
+              }
+            ]
+          }
+        },
+        "serve": {
+          "builder": "@angular/build:dev-server",
+          "options": {
+            "buildTarget": "gazette:build"
+          }
+        }
+      }
+    },
+    "workshop": {
+      "projectType": "application",
+      "root": "workshop",
+      "sourceRoot": "workshop",
+      "architect": {
+        "build": {
+          "builder": "@angular/build:application",
+          "options": {
+            "browser": "workshop/main.ts",
+            "index": "workshop/index.html",
+            "tsConfig": "workshop/tsconfig.json",
+            "styles": [
+              "shared/base.css",
+              "workshop/styles.css"
+            ],
+            "outputPath": "dist/workshop",
+            "outputHashing": "all",
+            "budgets": [
+              {
+                "type": "initial",
+                "maximumWarning": "700kB",
+                "maximumError": "1MB"
+              }
+            ]
+          }
+        },
+        "serve": {
+          "builder": "@angular/build:dev-server",
+          "options": {
+            "buildTarget": "workshop:build"
+          }
+        }
+      }
+    },
+    "orbit": {
+      "projectType": "application",
+      "root": "orbit",
+      "sourceRoot": "orbit",
+      "architect": {
+        "build": {
+          "builder": "@angular/build:application",
+          "options": {
+            "browser": "orbit/main.ts",
+            "index": "orbit/index.html",
+            "tsConfig": "orbit/tsconfig.json",
+            "styles": [
+              "shared/base.css",
+              "orbit/styles.css"
+            ],
+            "outputPath": "dist/orbit",
+            "outputHashing": "all",
+            "budgets": [
+              {
+                "type": "initial",
+                "maximumWarning": "700kB",
+                "maximumError": "1MB"
+              }
+            ]
+          }
+        },
+        "serve": {
+          "builder": "@angular/build:dev-server",
+          "options": {
+            "buildTarget": "orbit:build"
+          }
+        }
+      }
+    },
+    "terminal": {
+      "projectType": "application",
+      "root": "terminal",
+      "sourceRoot": "terminal",
+      "architect": {
+        "build": {
+          "builder": "@angular/build:application",
+          "options": {
+            "browser": "terminal/main.ts",
+            "index": "terminal/index.html",
+            "tsConfig": "terminal/tsconfig.json",
+            "styles": [
+              "shared/base.css",
+              "terminal/styles.css"
+            ],
+            "outputPath": "dist/terminal",
+            "outputHashing": "all",
+            "budgets": [
+              {
+                "type": "initial",
+                "maximumWarning": "700kB",
+                "maximumError": "1MB"
+              }
+            ]
+          }
+        },
+        "serve": {
+          "builder": "@angular/build:dev-server",
+          "options": {
+            "buildTarget": "terminal:build"
+          }
+        }
+      }
+    },
+    "bazaar": {
+      "projectType": "application",
+      "root": "bazaar",
+      "sourceRoot": "bazaar",
+      "architect": {
+        "build": {
+          "builder": "@angular/build:application",
+          "options": {
+            "browser": "bazaar/main.ts",
+            "index": "bazaar/index.html",
+            "tsConfig": "bazaar/tsconfig.json",
+            "styles": [
+              "shared/base.css",
+              "bazaar/styles.css"
+            ],
+            "outputPath": "dist/bazaar",
+            "outputHashing": "all",
+            "budgets": [
+              {
+                "type": "initial",
+                "maximumWarning": "700kB",
+                "maximumError": "1MB"
+              }
+            ]
+          }
+        },
+        "serve": {
+          "builder": "@angular/build:dev-server",
+          "options": {
+            "buildTarget": "bazaar:build"
+          }
+        }
+      }
+    }
+  }
+}
