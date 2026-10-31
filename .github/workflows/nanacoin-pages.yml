@@ -1,8 +1,8 @@
 # Publish the NanaCoin demo to GitHub Pages.
 #
 # The demo is the Angular client with an in-memory ledger behind it: no
-# server, no board, nothing to deploy but static files. It lives at a subpath
-# so that the mkdocs site can have the root if it is ever published here too.
+# server, no board, nothing to deploy but static files. The main demo lives at
+# the repository root, with the independent theme gallery at /alt_themes/.
 ---
 name: Deploy NanaCoin demo
 on:
@@ -17,6 +17,7 @@ on:
     branches: [main]
     paths:
       - 'nanacoin_ui/**'
+      - 'alt_themes/**'
       - '.github/workflows/nanacoin-pages.yml'
 
 # One deployment at a time. A second run while the first is publishing would
@@ -53,7 +54,9 @@ jobs:
         with:
           node-version: '22'
           cache: npm
-          cache-dependency-path: nanacoin_ui/package-lock.json
+          cache-dependency-path: |
+            nanacoin_ui/package-lock.json
+            alt_themes/package-lock.json
 
       - name: Install dependencies
         working-directory: nanacoin_ui
@@ -69,6 +72,18 @@ jobs:
       - name: Build the demo
         working-directory: nanacoin_ui
         run: npx ng build --configuration demo --base-href "$BASE_HREF"
+
+      - name: Install theme dependencies
+        working-directory: alt_themes
+        run: npm ci
+
+      - name: Test the themes
+        working-directory: alt_themes
+        run: npm test
+
+      - name: Build the theme gallery
+        working-directory: alt_themes
+        run: npm run build
 
       - name: Test the actual static site in a browser
         working-directory: nanacoin_ui
@@ -108,6 +123,13 @@ jobs:
         run: |
           mkdir -p .pages-site
           cp -r nanacoin_ui/dist/nanacoin-web/browser/. .pages-site/
+          mkdir -p .pages-site/alt_themes
+          cp alt_themes/dist/index.html .pages-site/alt_themes/
+          for theme in pocket gazette workshop orbit terminal bazaar; do
+            mkdir -p ".pages-site/alt_themes/$theme"
+            cp -r "alt_themes/dist/$theme/browser/." ".pages-site/alt_themes/$theme/"
+            test -f ".pages-site/alt_themes/$theme/index.html"
+          done
           touch .pages-site/.nojekyll
 
       - name: Upload Pages artifact

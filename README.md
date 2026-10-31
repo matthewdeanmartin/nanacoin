@@ -15,6 +15,9 @@ spreadsheet with an honest referee than to Bitcoin.
 client with a seeded household and an in-memory ledger, running entirely in
 your browser. No board, no sign-up, no server.
 
+**[Explore six alternative interfaces](https://matthewdeanmartin.github.io/nanacoin/alt_themes/)**
+— independent demos with a shared frozen household ledger, from Pocket to Terminal.
+
 ## Who it is for
 
 Families and housemates who want a play currency with real rules: pocket money

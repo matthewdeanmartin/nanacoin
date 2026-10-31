@@ -2,6 +2,11 @@
 
 Six separate Angular applications, plus a static comparison gallery. These are interaction experiments, not interchangeable CSS themes. Nothing imports the evolving `nanacoin_ui` application.
 
+[Explore the published gallery](https://matthewdeanmartin.github.io/nanacoin/alt_themes/).
+The Pages workflow tests and builds both projects on pushes to `main` affecting
+`alt_themes/`, `nanacoin_ui/`, or the workflow itself. It publishes this gallery
+at `/nanacoin/alt_themes/` alongside the main demo at `/nanacoin/`.
+
 ## Run
 
 From `alt_themes`:
