@@ -130,6 +130,7 @@ jobs:
             cp -r "alt_themes/dist/$theme/browser/." ".pages-site/alt_themes/$theme/"
             test -f ".pages-site/alt_themes/$theme/index.html"
           done
+          cp .github/pages/sitemap.xml .pages-site/
           touch .pages-site/.nojekyll
 
       - name: Upload Pages artifact
