@@ -164,6 +164,20 @@ impl<J: Journal + Send + 'static> miniframework::Service for Bank<J> {
 /// own HTTP and HTTPS origins are always added.
 pub fn config(host: &str, origins: &str) -> Config {
     let mut config = Config::new("nanacoin", host);
+    config.about.title = "NanaCoin";
+    config.about.description = "Household bank and ledger";
+    // The bank owns its configurable status light. Keep the scheduler's
+    // alerts and stored phrase without starting a second LED task.
+    #[cfg(target_os = "espidf")]
+    {
+        config.about.hardware = match option_env!("NANACOIN_STATUS_LED_PIN") {
+            #[cfg(feature = "board-s2")]
+            Some("15") => &["led:gpio", "status:morse"],
+            #[cfg(not(any(feature = "board-s2", feature = "board-p4")))]
+            Some("38" | "48") => &["led:rgb", "status:morse"],
+            _ => &[],
+        };
+    }
     config.version = env!("CARGO_PKG_VERSION");
     config.build = env!("NANACOIN_BUILD_FINGERPRINT");
     config.body_limit = api::BODY_LIMIT;

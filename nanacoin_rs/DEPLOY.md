@@ -1,5 +1,11 @@
 # Deploy Rust NanaCoin and the Angular app to a bank
 
+## December 20, 2026 · Household S3 maintenance
+
+COM13 matched `ac:a7:04:2c:2c:04` and the registered S3 layout. The current miniframework build advertises the existing GPIO48 RGB light and configurable Morse status in `/.well-known/miniframework`. The Angular client remains the bank UI.
+
+The 2,772,800-byte app was written at 0x10000 and hash verified. No data partition was updated. Before and after, the bank reported 11 users, 26 transactions, sequence 127 and journal generation 0. The strict probe passed including the balanced ledger, all 76 assets, health and CA. Development transactions ran only in the desktop smoke tests.
+
 ## Current S2 status (October 19, 2026)
 
 The S2 test bank (`80:65:99:f0:1c:9c`, formerly `nanacoin-s2.local`) is
