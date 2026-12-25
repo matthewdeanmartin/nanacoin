@@ -6,10 +6,10 @@ The active server is **Rust** (`nanacoin_rs`); the browser client is **Angular**
 or deployment. Project proposals and the roadmap live in [`spec`](spec);
 server contracts remain in [`nanacoin_rs/spec`](nanacoin_rs/spec).
 
-Read [AGENTS.md](AGENTS.md) before changing storage or accounting. This project
-is pre-release with disposable development fixtures: use the current schema
-rather than adding old-data migration scaffolding. Crash recovery, durable
-writes, replay, idempotency and double-entry invariants must still hold.
+Read [AGENTS.md](AGENTS.md) before changing storage or accounting. A household
+uses this bank, so new firmware must open the ledger the old firmware wrote.
+Crash recovery, durable writes, replay, idempotency and double-entry invariants
+must hold too.
 
 ## Development setup
 

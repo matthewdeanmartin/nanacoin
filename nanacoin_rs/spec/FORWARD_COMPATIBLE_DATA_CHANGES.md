@@ -7,11 +7,8 @@ Scope: the durable formats in `src/journal.rs`, `src/journal/checkpoint.rs` and
 `src/journal/archive.rs`. The JSON API and the Angular client are covered at
 the end; they are much more forgiving.
 
-Relation to the root `AGENTS.md` policy: that policy says development data is
-disposable and migrations are unnecessary. It is still right about fixtures,
-demo data and browser storage. It is no longer safe to assume about a board
-that a household uses day to day. Where a change can keep existing data at
-little cost, keep it, and prove it with a fixture test (below).
+The root [AGENTS.md](../../AGENTS.md) requires this for every change to stored data.
+Demo data, browser storage and ledgers you made for a test are still disposable.
 
 ## What went wrong
 

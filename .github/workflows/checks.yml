@@ -1,0 +1,86 @@
+# Runs the same gates as on the owner's PC. The apps find miniframework at
+# ../microcontroller, so both public repos are checked out side by side.
+# Firmware needs the ESP-IDF toolchain and is not built here.
+name: Checks
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: checks-${{ github.ref }}
+  cancel-in-progress: true
+env:
+  CARGO_TERM_COLOR: always
+  CI: 'true'
+  NG_CLI_ANALYTICS: 'false'
+  # The version on the owner's PC. A newer clippy must not turn main red by itself.
+  RUST_VERSION: 1.100.1
+jobs:
+  server:
+    name: Server
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          path: nanacoin
+          persist-credentials: false
+      - uses: actions/checkout@v7.0.1
+        with:
+          repository: matthewdeanmartin/microcontroller
+          path: microcontroller
+          persist-credentials: false
+      - name: Install Rust
+        run: rustup toolchain install "$RUST_VERSION" --profile minimal --component rustfmt,clippy && rustup default "$RUST_VERSION"
+      - name: Format, lint, test and smoke
+        working-directory: nanacoin/nanacoin_rs
+        run: make check
+
+  ui:
+    name: Client
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          path: nanacoin
+          persist-credentials: false
+      - uses: actions/setup-node@v7.2.0
+        with:
+          node-version: 26
+          package-manager-cache: false
+      - name: Install
+        working-directory: nanacoin/nanacoin_ui
+        run: npm ci
+      - name: Test
+        working-directory: nanacoin/nanacoin_ui
+        run: npm run test:ci
+      - name: Design rules
+        working-directory: nanacoin/nanacoin_ui
+        run: npm run design:check
+      - name: Build
+        working-directory: nanacoin/nanacoin_ui
+        run: npm run build
+
+  themes:
+    name: Themes
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          path: nanacoin
+          persist-credentials: false
+      - uses: actions/setup-node@v7.2.0
+        with:
+          node-version: 26
+          package-manager-cache: false
+      - name: Install, test and build
+        working-directory: nanacoin/alt_themes
+        run: |
+          npm ci
+          npm test
+          npm run build

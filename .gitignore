@@ -57,3 +57,6 @@ coverage-s2/
 
 # Private email preferences and queued messages beside the desktop journal.
 *.journal.email/
+
+# Ledgers written by older firmware: tests prove today's code still opens them.
+!nanacoin_rs/tests/fixtures/**/*.journal
