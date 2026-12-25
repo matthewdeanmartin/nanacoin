@@ -39,6 +39,11 @@ longer true. Ignore specs that still assume it.
 | `nanacoin_load/` | Load tests (Python, Locust). |
 | `archive/` | The retired TinyGo version. Do not change it. |
 
+`nanacoin_rs/src/cobol.rs` and `src/cobol/` are an optional banking kernel; normal builds leave them
+out. `src/domain.rs` is the bank itself.
+
+Installing, undoing and checking firmware: `nanacoin_rs/DEPLOY.md`.
+
 The server uses `../microcontroller/miniframework`, so clone `microcontroller` beside this repo.
 
 ## Commands
@@ -49,6 +54,7 @@ make test                     # client and server tests
 make -C nanacoin_rs check     # the server's full gate: fmt, clippy, tests, smoke
 make -C nanacoin_rs run       # API on http://127.0.0.1:8080
 make -C nanacoin_rs run-bundle  # UI and API together
+make -C nanacoin_rs firmware BOARD=s3  # the board image; never touches a board
 ```
 
 Run `make -C nanacoin_rs check` and `make test-ui` before you call a change done. GitHub Actions

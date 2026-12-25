@@ -38,13 +38,13 @@ Implemented client flows include provisioning/login/logout, status, members and 
 
 Negotiated offers support proposing, accepting, declining, withdrawing and undoing acceptance. Only the listing owner accepts, at the offered price; SELL charges the offerer and BUY charges the listing owner. Proposals need no funds, while acceptance does. Offers are private to the two parties and Nana. Undo is available to either party or Nana until the configured deadline (48 hours by default), creates a reversal even if the payee spent the money, and reopens the listing. Refund, status and reopening commit in one event. Acceptance details survive recent-history eviction, so an unexpired deal can still be undone.
 
-The September 19 parity pass adds USD wallets, a bounded forex quote book, external-currency listing metadata, account/listing reads, balance/ledger privacy, and member/listing timestamps. The recent cache retains up to 3,000 transactions, backed by a finite committed archive; cursor pages cap at 100 rows and eight archive pages scanned. Raw `/state` omits history. Diagnostic/log streaming and Go journal import remain absent. The Rust server supports loans, scheduled interest and lotto. See [PARITY.md](PARITY.md) for remaining differences. Direct purchases still pay immediately. Nana's manual reversal requires a cached or retained fulfillment original, permits correction overdrafts, and does not reopen listings; reversing an offer's payment prevents a second refund through unaccept.
+The September 19 parity pass adds USD wallets, a bounded forex quote book, external-currency listing metadata, account/listing reads, balance/ledger privacy, and member/listing timestamps. The recent cache retains up to 3,000 transactions, backed by a finite committed archive; cursor pages cap at 100 rows and eight archive pages scanned. Raw `/state` omits history. Diagnostic/log streaming and Go journal import remain absent. The Rust server supports loans, scheduled interest and lotto. See [PARITY.md](spec/PARITY.md) for remaining differences. Direct purchases still pay immediately. Nana's manual reversal requires a cached or retained fulfillment original, permits correction overdrafts, and does not reopen listings; reversing an offer's payment prevents a second refund through unaccept.
 
 Settlement deadlines use server wall time, never browser time or uptime. Firmware starts SNTP after Wi-Fi; optionally set `NANACOIN_NTP_SERVER` at build time for a reachable LAN time server. Until the clock is valid, timed offer mutations return 503 and offers are not advertised as reversible. A clock behind the last durable event also blocks timed mutations. Deadlines and the configuration survive replay; changing the window applies only to future acceptances.
 
 For a code-linked introduction to Rust ownership, memory, HTTP, diagnostics and
 the exact NVS key layout, start with [the Rust guide](../docs/rust/index.md).
-[LITTLEFS_EPIC.md](LITTLEFS_EPIC.md) is a proposal only; storage remains NVS.
+[LITTLEFS_EPIC.md](spec/LITTLEFS_EPIC.md) is a proposal only; storage remains NVS.
 
 ## Build and check
 
@@ -89,7 +89,7 @@ mode. mDNS needs multicast reachability. `/trust` guides certificate installatio
 `/ca` serves only the public household CA. Nana can require HTTPS for everyone
 after preparing all devices. Secure mode leaves HTTP available only for trust
 setup and CA download. The build needs OpenSSL, preserves its dedicated
-CA, and never installs trust automatically. See [connection security](CONNECTION_SECURITY.md)
+CA, and never installs trust automatically. See [connection security](spec/CONNECTION_SECURITY.md)
 for limitations, key handling and explicit USB recovery without economy reset.
 Both canonical origins are accepted even when other CORS origins are customized.
 
@@ -126,15 +126,10 @@ against the generated CA without a certificate bypass, checks hostname and TLS,
 reads the API status, confirms the ledger invariant and Angular shell, and
 compares the board's downloadable `/ca` byte-for-byte with the build input.
 
-Deployment rebuilds first, reads the board's partition table, and refuses any
-layout other than the current Rust layout. It writes **only** the application
-at `0x10000`, not the ledger, configuration, bootloader or partition table.
-There is no full-chip erase. This is an upgrade script, not a first-install or
-TinyGo migration tool. Deployment resets the board and ends sessions; the ledger bytes remain. This binary-schema change requires a separate, scoped
-reset of disposable development ledger data; flashing alone does not migrate it.
-`bash scripts/deploy.sh s3 COM9 --dry-run` builds and prints the plan without
-opening a serial port. Scripts use esptool 4.x through
-`NANACOIN_ESPTOOL_PYTHON`, or the installed Windows ESP-IDF Python environment.
+`make update` installs an image that is already built. It checks the image, the chip's address and the
+partition table, saves the running firmware on this PC, and writes **only** the application: not the
+ledger, settings, bootloader or partition table. `make undo` puts the saved firmware back. The board
+restarts, so people sign in again; the ledger stays.
 
 Assets live under ignored `.embuild/web`, gzip-compressed only: Wi-Fi time
 dominates, and clients that refuse gzip receive 406.
@@ -194,7 +189,7 @@ Historical transactions keep original units and currency epochs. Transaction res
 
 USD issuance is Nana-only. Quotes support BID/ASK, integer cents per coin, all-or-nothing takes, expiry and owner/Nana cancellation. A take validates both wallets and records both currency legs in one durable event. Balances and quote status replay together; there is no half-trade state. Ordinary disabled accounts cannot send or receive. Currency listings retain descriptive metadata but do not themselves move USD wallets.
 
-See [API.md](API.md), [PARITY.md](PARITY.md) and [VALIDATION.md](VALIDATION.md).
+See [API.md](API.md), [PARITY.md](spec/PARITY.md) and [VALIDATION.md](spec/VALIDATION.md).
 
 ## Lotto
 

@@ -98,9 +98,9 @@ an independent trusted channel before installing it. See
 When deployment is explicitly intended, `make deploy BOARD=s3 PORT=COM9` rebuilds,
 checks the attached board's partition table, and writes only the application
 at `0x10000`. It refuses other layouts; no automatic migration/erase occurs.
-The ledger and bootloader are not written. `bash scripts/deploy.sh s3 COM9 --dry-run`
-does the build and prints the plan without opening a port. This is not an
-initial installation tool. The canonical operator/automation runbook is
+The ledger and bootloader are not written. `make update BOARD=s3 PORT=COM9 DRY_RUN=1`
+prints the plan without opening a port, and `make undo` puts the previous firmware back.
+This is not an initial installation tool. The canonical operator/automation runbook is
 [`nanacoin_rs/DEPLOY.md`](https://github.com/matthewdeanmartin/nanacoin/blob/main/nanacoin_rs/DEPLOY.md);
 it covers port discovery, stop conditions and required live-board checks. See the
 [crate README](https://github.com/matthewdeanmartin/nanacoin/blob/main/nanacoin_rs/README.md)
