@@ -56,8 +56,8 @@ def main():
     detail = info["_probe"]
     print(
         f"Board probe passed for {b.id} ({b.hostname}, {identity.get('platform')}): strict CA/hostname verification, "
-        f"{detail['cipher']}, API, balanced ledger, {detail['assets']} exact assets "
-        f"({detail['encodings']} + ETags, concurrent keep-alive and slow-reader checks), public notebook, "
+        f"{detail['cipher']}, API, balanced ledger, {detail['assets']}, "
+        f"source {detail['commits']}, public notebook, "
         "public board health and matching /ca."
     )
 

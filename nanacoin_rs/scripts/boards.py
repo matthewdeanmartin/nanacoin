@@ -18,9 +18,10 @@ from boardsafe.boards import Board, pick  # noqa: E402
 
 BOARDS = {
     'p4': Board(
+        # No board: e8:f6:0a:e3:6f:a2, once meant for this, is the mastomini server.
         id='p4', name='Meshnology ESP32-P4-WIFI6 (new household)', app='nanacoin', chip='esp32p4',
         target='riscv32imafc-esp-espidf', flash_size='32MB', bootloader_offset=0x2000,
-        hostname='nanacoin-p4.local', mac='e8:f6:0a:e3:6f:a2', target_dir='C:/tmp/ncr-p4',
+        hostname='nanacoin-p4.local', mac='', target_dir='C:/tmp/ncr-p4',
         binary='nanacoin-esp32', sdkconfig='boards/p4/sdkconfig.defaults', partitions='boards/p4/partitions.csv',
         web_dir='.embuild/web-p4', cert='nanacoin-p4-ca-signed', ca='certs/home-ca.crt',
         root=ROOT, before='default_reset'),
@@ -29,12 +30,14 @@ BOARDS = {
         target='xtensa-esp32s3-espidf', flash_size='16MB', bootloader_offset=0x0,
         hostname='nanacoin.local', mac='ac:a7:04:2c:2c:04', target_dir='C:/tmp/ncr',
         binary='nanacoin-esp32', sdkconfig='sdkconfig.defaults', partitions='partitions.csv',
+        older_partitions=('partitions-v1.csv',),
         web_dir='.embuild/web', cert='nanacoin-ca-signed', ca='certs/home-ca.crt',
         root=ROOT, before='default_reset'),
     's2': Board(
+        # No board: 80:65:99:f0:1c:9c, once this one, now runs housemetrics.
         id='s2', name='ESP32-S2 Mini (second bank)', app='nanacoin', chip='esp32s2',
         target='xtensa-esp32s2-espidf', flash_size='4MB', bootloader_offset=0x1000,
-        hostname='nanacoin-s2.local', mac='80:65:99:f0:1c:9c', target_dir='C:/tmp/ncr-s2',
+        hostname='nanacoin-s2.local', mac='', target_dir='C:/tmp/ncr-s2',
         binary='nanacoin-esp32', sdkconfig='boards/s2/sdkconfig.defaults',
         partitions='boards/s2/partitions.csv', web_dir='.embuild/web-s2',
         cert='nanacoin-s2-ca-signed', ca='certs/home-ca.crt', root=ROOT,

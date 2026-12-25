@@ -31,6 +31,7 @@ help:
 	  'make probe-board BOARD=s3|s2 ADDRESS=192.168.1.158  Strict TLS/API/site post-flash check' \
 	  '' \
 	  'BOARD is always explicit: s3 = nanacoin.local (ESP32-S3), s2 = nanacoin-s2.local (ESP32-S2).'
+	@"$(MAKE)" --no-print-directory board-help
 
 run:
 	bash scripts/run-local.sh
@@ -72,6 +73,7 @@ check:
 	$(CARGO) clippy --locked --all-targets -- -D warnings
 	$(CARGO) clippy --locked --all-targets --features board-s2 -- -D warnings
 	$(CARGO) test --locked
+	$(PYTHON) scripts/test_boards.py
 	"$(MAKE)" test-s2
 	"$(MAKE)" smoke
 
@@ -100,7 +102,7 @@ adopt-ca:
 	bash scripts/adopt-ca.sh "$(CA_DIR)" --yes
 
 require-board:
-	@case "$(BOARD)" in s3|s2) ;; *) echo 'Set BOARD=s3 (nanacoin.local) or BOARD=s2 (nanacoin-s2.local).' >&2; exit 2;; esac
+	@case "$(BOARD)" in s3|s2|p4) ;; *) echo 'Set BOARD=s3 (nanacoin.local); s2 and p4 have no board today.' >&2; exit 2;; esac
 
 firmware: require-board
 	bash scripts/build-esp32.sh "$(BOARD)"
@@ -117,13 +119,20 @@ run-bundle: bundle
 web-check: bundle
 	$(CARGO) test --locked --features bundled-web
 	$(PYTHON) scripts/web-smoke.py
-	$(PYTHON) scripts/test_deploy.py
+	$(PYTHON) scripts/test_boards.py
 
-deploy: require-board
-	bash scripts/deploy.sh "$(BOARD)" "$(PORT)"
+# Build, then install the app only; the ledger is never touched.
+deploy: firmware update
 
 provision: require-board
 	bash scripts/provision.sh "$(BOARD)" "$(PORT)"
 
 probe-board: require-board
 	$(PYTHON) scripts/probe-board.py --board "$(BOARD)" --address "$(ADDRESS)"
+
+# The same board commands as every other app: image-check, update, relayout, probe.
+MINIFRAMEWORK ?= ../../microcontroller/miniframework
+BOARD_REGISTRY := scripts/boards.py
+BOARD_LOCAL := .local
+include $(MINIFRAMEWORK)/tools/board.mk
+image-check update relayout probe: require-board

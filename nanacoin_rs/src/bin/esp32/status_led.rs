@@ -112,7 +112,7 @@ fn run_mono(pin: AnyOutputPin<'static>) -> Result<(), EspError> {
     let flashes = board_status::reset_flashes(reason);
     log::info!("Status LED: single colour, GPIO 15; reset {reason} ({flashes} flashes)");
     let mut config = board_status::LightConfig::default();
-    let mut pattern = board_status::Rotation::new(&config);
+    let mut pattern = config.rotation();
     let mut healthy_since = None;
     let mut last_errors = 0;
     let mut error_until = 0;
@@ -130,7 +130,7 @@ fn run_mono(pin: AnyOutputPin<'static>) -> Result<(), EspError> {
         if let Ok(pending) = CONFIG.try_lock() {
             if let Some(next) = pending.as_ref().filter(|next| *next != &config) {
                 config.clone_from(next);
-                pattern = board_status::Rotation::new(&config);
+                pattern = config.rotation();
                 healthy_since = None;
             }
         }
@@ -204,7 +204,7 @@ fn run(pin: AnyOutputPin<'static>) -> Result<(), EspError> {
         option_env!("NANACOIN_STATUS_LED_PIN").unwrap_or("off")
     );
     let mut config = board_status::LightConfig::default();
-    let mut pattern = board_status::Rotation::new(&config);
+    let mut pattern = config.rotation();
     let mut healthy_since = None;
     let mut previous = None;
     let mut last_errors = 0;
@@ -222,7 +222,7 @@ fn run(pin: AnyOutputPin<'static>) -> Result<(), EspError> {
         if let Ok(pending) = CONFIG.try_lock() {
             if let Some(next) = pending.as_ref().filter(|next| *next != &config) {
                 config.clone_from(next);
-                pattern = board_status::Rotation::new(&config);
+                pattern = config.rotation();
                 healthy_since = None;
             }
         }

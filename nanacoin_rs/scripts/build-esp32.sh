@@ -1,6 +1,8 @@
 #!/usr/bin/env bash
 set -euo pipefail
 cd "$(dirname "$0")/.."
+# miniframework records this folder's commit in the image.
+export MFW_APP_DIR=$(pwd -W 2>/dev/null || pwd)
 # Usage: bash scripts/build-esp32.sh s3|s2|p4 [cargo args...]
 # There is no default board: each bank has its own target, sdkconfig,
 # partitions, certificate, web bundle and Cargo target directory.
@@ -11,6 +13,9 @@ field() { python scripts/boards.py "$board" "$1"; }
 target=$(field target)
 export NANACOIN_BOARD=$board
 features=esp32
+if [[ $board == s3 ]]; then
+  features=esp32,coredump
+fi
 # HTTP and HTTPS are always built; HTTP2=1 adds HTTP/2 (browsers choose it
 # by ALPN during the TLS handshake).
 http2=${HTTP2:+,http2}

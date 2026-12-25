@@ -45,3 +45,11 @@ CONFIG_FREERTOS_HZ=1000
 # Household email (Brevo) uses Board::fetch_public: ESP-IDF's common public CA bundle.
 CONFIG_MBEDTLS_CERTIFICATE_BUNDLE=y
 CONFIG_MBEDTLS_CERTIFICATE_BUNDLE_DEFAULT_CMN=y
+
+# A crash is stored in the `coredump` partition and reported (and erased) at
+# the next boot. A board whose table has none yet only logs that.
+CONFIG_ESP_COREDUMP_ENABLE_TO_FLASH=y
+CONFIG_ESP_COREDUMP_DATA_FORMAT_ELF=y
+CONFIG_ESP_COREDUMP_CHECKSUM_CRC32=y
+# Used once updates go to the spare slot: one that fails its trial is undone.
+CONFIG_BOOTLOADER_APP_ROLLBACK_ENABLE=y

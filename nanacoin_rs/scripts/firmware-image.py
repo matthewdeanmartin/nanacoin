@@ -3,6 +3,7 @@
 Usage: firmware-image.py s3|s2|p4 <elf>
 """
 import pathlib
+import shutil
 import subprocess
 import sys
 
@@ -30,6 +31,13 @@ def main():
         size = check_image(b, image)
     except ValueError as error:
         raise SystemExit(str(error)) from None
+    # The names boardsafe uses (make relayout).
+    out = elf.parent
+    builds = sorted(out.glob('build/esp-idf-sys-*/out/build'), key=lambda p: p.stat().st_mtime)
+    if not builds:
+        raise SystemExit('No esp-idf-sys build output beside the firmware')
+    shutil.copyfile(builds[-1] / 'bootloader/bootloader.bin', out / 'bootloader.bin')
+    shutil.copyfile(builds[-1] / 'partition_table/partition-table.bin', out / 'partition-table.bin')
     print(f'Board {b.id} firmware: {image} ({size} / {b.app_size()} bytes, {b.hostname}). No board accessed.')
 
 

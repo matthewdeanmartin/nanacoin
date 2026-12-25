@@ -1,5 +1,10 @@
 # Name, Type, SubType, Offset, Size, Flags
+# Everything from partitions-v1.csv keeps its place: the ledger is real data
+# and never moves. New partitions only use flash that was free.
 nvs, data, nvs, 0x9000, 0x6000,
 phy_init, data, phy, 0xf000, 0x1000,
-factory, app, factory, 0x10000, 0x400000,
+ota_0, app, ota_0, 0x10000, 0x400000,
 ledger, data, nvs, 0x410000, 0x800000,
+coredump, data, coredump, 0xC10000, 0x10000,
+otadata, data, ota, 0xC20000, 0x2000,
+ota_1, app, ota_1, 0xC30000, 0x3D0000,

@@ -1,5 +1,5 @@
 """Offline safety tests; no test invokes esptool or opens a serial port."""
-import importlib.util
+from dataclasses import replace
 from pathlib import Path
 import struct
 import sys
@@ -7,12 +7,24 @@ import tempfile
 import unittest
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from boards import BOARDS  # noqa: E402
+from boards import BOARDS as REGISTRY  # noqa: E402
+from boardsafe import flash, image as image_checks, relayout  # noqa: E402
 
-spec = importlib.util.spec_from_file_location('deploy', Path(__file__).with_name('deploy.py'))
-deploy = importlib.util.module_from_spec(spec)
-spec.loader.exec_module(deploy)
+# The identity checks need three boards, whichever of them exist today.
+BOARDS = {b.id: replace(b, mac=b.mac or f'02:00:00:00:00:{n:02x}') for n, b in enumerate(REGISTRY.values())}
 S2, S3, P4 = BOARDS['s2'], BOARDS['s3'], BOARDS['p4']
+
+
+def check_image(b, path):
+    return image_checks.check_image(b, path, BOARDS.values())
+
+
+def verify_partition_table(b, data):
+    return flash.verify_partition_table(b, data, BOARDS.values())
+
+
+def verify_mac(b, output):
+    return flash.verify_mac(b, output, BOARDS.values())
 
 
 def table(entries):
@@ -30,15 +42,18 @@ def image(b, marker=None, size=4096):
 class PartitionSafety(unittest.TestCase):
     def test_current_layouts(self):
         for b in BOARDS.values():
-            deploy.verify_partition_table(b, table(b.layout()))
+            verify_partition_table(b, table(b.layout()))
 
-    def test_s3_layout_is_unchanged(self):
-        self.assertEqual(S3.layout(), {
+    def test_the_first_s3_layout_never_changes(self):
+        first = S3.layouts()[1]
+        self.assertEqual(first, {
             'nvs': (1, 2, 0x9000, 0x6000),
             'phy_init': (1, 1, 0xF000, 0x1000),
             'factory': (0, 0, 0x10000, 0x400000),
             'ledger': (1, 2, 0x410000, 0x800000),
         })
+        # The move only adds partitions: the ledger stays where it is.
+        self.assertEqual(set(relayout.added(first, S3.layout(), S3.flash_bytes)), {'coredump', 'otadata', 'ota_1'})
 
     def test_s2_layout_fits_4mib(self):
         layout = S2.layout()
@@ -49,30 +64,30 @@ class PartitionSafety(unittest.TestCase):
         self.assertEqual(P4.bootloader_offset, 0x2000)
         self.assertEqual(P4.app_size(), 8 * 1024 * 1024)
         self.assertLessEqual(max(o + s for _, _, o, s in P4.layout().values()), 32 * 1024 * 1024)
-        self.assertEqual(deploy.verify_mac(P4, f'Chip is ESP32-P4\nMAC: {P4.mac}\n'), P4.mac)
+        self.assertEqual(verify_mac(P4, f'Chip is ESP32-P4\nMAC: {P4.mac}\n'), P4.mac)
         for other in (S2, S3):
             with self.assertRaises(ValueError):
-                deploy.verify_partition_table(P4, table(other.layout()))
+                verify_partition_table(P4, table(other.layout()))
             with self.assertRaises(ValueError):
-                deploy.verify_mac(P4, f'MAC: {other.mac}\n')
+                verify_mac(P4, f'MAC: {other.mac}\n')
             with self.assertRaises(ValueError):
-                deploy.verify_mac(other, f'MAC: {P4.mac}\n')
+                verify_mac(other, f'MAC: {P4.mac}\n')
         with tempfile.TemporaryDirectory() as temp:
             path = Path(temp) / 'app.bin'
             path.write_bytes(image(P4))
-            deploy.check_image(P4, path)
+            check_image(P4, path)
             for other in (S2, S3):
                 with self.assertRaises(ValueError):
-                    deploy.check_image(other, path)
+                    check_image(other, path)
                 path.write_bytes(image(P4, marker=other.marker))
                 with self.assertRaises(ValueError):
-                    deploy.check_image(P4, path)
+                    check_image(P4, path)
 
     def test_other_bank_layout_rejected_by_name(self):
         with self.assertRaisesRegex(ValueError, 'has the s2 layout'):
-            deploy.verify_partition_table(S3, table(S2.layout()))
+            verify_partition_table(S3, table(S2.layout()))
         with self.assertRaisesRegex(ValueError, 'has the s3 layout'):
-            deploy.verify_partition_table(S2, table(S3.layout()))
+            verify_partition_table(S2, table(S3.layout()))
 
     def test_other_layout_rejected(self):
         for b in BOARDS.values():
@@ -80,50 +95,56 @@ class PartitionSafety(unittest.TestCase):
                 modified = dict(b.layout())
                 del modified[name]
                 with self.assertRaises(ValueError):
-                    deploy.verify_partition_table(b, table(modified))
+                    verify_partition_table(b, table(modified))
         modified = dict(S3.layout())
         modified['ledger'] = (1, 2, 0x210000, 0x800000)
         with self.assertRaises(ValueError):
-            deploy.verify_partition_table(S3, table(modified))
+            verify_partition_table(S3, table(modified))
 
     def test_invalid_rejected(self):
         for b in BOARDS.values():
             for bad in (b'', b'x' * 32, b'\xff' * 4096):
                 with self.assertRaises(ValueError):
-                    deploy.verify_partition_table(b, bad)
+                    verify_partition_table(b, bad)
 
 
 class BoardIdentity(unittest.TestCase):
     def test_mac_must_match_board(self):
-        self.assertEqual(deploy.verify_mac(S2, f'Chip is ESP32-S2\nMAC: {S2.mac.upper()}\n'), S2.mac)
+        self.assertEqual(verify_mac(S2, f'Chip is ESP32-S2\nMAC: {S2.mac.upper()}\n'), S2.mac)
         with self.assertRaisesRegex(ValueError, 'is the s3 board'):
-            deploy.verify_mac(S2, f'MAC: {S3.mac}\n')
+            verify_mac(S2, f'MAC: {S3.mac}\n')
         with self.assertRaisesRegex(ValueError, 'is the s2 board'):
-            deploy.verify_mac(S3, f'MAC: {S2.mac}\n')
+            verify_mac(S3, f'MAC: {S2.mac}\n')
         with self.assertRaisesRegex(ValueError, 'not the recorded'):
-            deploy.verify_mac(S3, 'MAC: 00:11:22:33:44:55\n')
+            verify_mac(S3, 'MAC: 00:11:22:33:44:55\n')
         with self.assertRaisesRegex(ValueError, 'did not report'):
-            deploy.verify_mac(S3, 'no mac here')
+            verify_mac(S3, 'no mac here')
 
     def test_image_must_be_this_boards_build(self):
         with tempfile.TemporaryDirectory() as temp:
             path = Path(temp) / 'app.bin'
             for b in BOARDS.values():
                 path.write_bytes(image(b))
-                deploy.check_image(b, path)
+                check_image(b, path)
             path.write_bytes(image(S2))
             with self.assertRaisesRegex(ValueError, 'chip ID'):
-                deploy.check_image(S3, path)
+                check_image(S3, path)
             # Right chip header, wrong bank marker.
             path.write_bytes(image(S3, marker=S2.marker))
             with self.assertRaisesRegex(ValueError, 'lacks the s3 board marker'):
-                deploy.check_image(S3, path)
+                check_image(S3, path)
             path.write_bytes(image(S2, marker=S2.marker + S3.marker))
             with self.assertRaisesRegex(ValueError, 'marked for board s3'):
-                deploy.check_image(S2, path)
+                check_image(S2, path)
             path.write_bytes(image(S2, size=S2.app_size() + 1))
             with self.assertRaisesRegex(ValueError, 'app partition'):
-                deploy.check_image(S2, path)
+                check_image(S2, path)
+
+    def test_a_bank_without_a_board_accepts_none(self):
+        for b in REGISTRY.values():
+            if not b.mac:
+                with self.assertRaisesRegex(ValueError, 'not the recorded'):
+                    flash.verify_mac(b, 'MAC: 00:11:22:33:44:55\n')
 
     def test_boards_are_distinct(self):
         for field in ('hostname', 'mac', 'target_dir', 'web_dir', 'cert', 'chip', 'target', 'marker'):

@@ -264,6 +264,8 @@ def main():
                 assert page.url == settings_url
                 assert page.evaluate("sessionStorage.getItem('nanacoin:mastodon:oauth')") is None
             navigate('Market')
+            # The market loads on demand; measure once it has been laid out.
+            expect(page.locator('#main-content app-market')).to_be_visible()
             account_left = page.locator('#site-navigation summary').filter(has_text=re.compile('^My Account$')).bounding_box()['x']
             content_left = page.locator('#main-content').bounding_box()['x']
             # Grid tracks and font metrics can yield fractional CSS positions.

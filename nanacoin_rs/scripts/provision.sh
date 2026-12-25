@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Usage: bash scripts/provision.sh s3|s2|p4 PORT [--dry-run]
 # FIRST INSTALLATION ONLY: erases the whole chip. Refuses a chip that already
-# holds any NanaCoin bank. Routine upgrades use scripts/deploy.sh.
+# holds any NanaCoin bank. Routine upgrades use make update.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 usage='Usage: bash scripts/provision.sh s3|s2|p4 PORT [--dry-run]'

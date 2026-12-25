@@ -30,6 +30,9 @@ conformance-clock = ["desktop"]
 emulator-clock = ["esp32"]
 esp32 = ["miniframework/esp32", "miniframework/public-ca", "dep:esp-idf-svc", "dep:embuild", "dep:log", "bundled-web"]
 bundled-web = []
+# Report a crash at the next boot. Needs the core-dump settings of the S3
+# sdkconfig.defaults; the other boards have neither those nor the partition.
+coredump = ["miniframework/coredump"]
 # Smaller-board bank; see src/board.rs. Never enabled for the S3 firmware.
 board-s2 = []
 board-p4 = []

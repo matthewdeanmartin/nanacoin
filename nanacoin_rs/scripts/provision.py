@@ -8,7 +8,7 @@ NanaCoin bank (for example the S2 Mini arriving with MicroPython). It refuses:
 - a chip whose type or MAC is not the recorded board in boards.py;
 - a chip that already carries ANY NanaCoin bank layout, because that chip has
   a ledger. Replacing a bank's ledger needs --replace-existing-bank as well
-  as the owner's explicit decision; ordinary upgrades use scripts/deploy.py.
+  as the owner's explicit decision; ordinary upgrades use make update.
 """
 import argparse
 import pathlib
@@ -18,7 +18,8 @@ import tempfile
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 from boards import BOARDS, board  # noqa: E402
-from deploy import check_image, esptool, parse_partition_table, verify_mac  # noqa: E402
+from boardsafe.flash import esptool, parse_partition_table, verify_mac  # noqa: E402
+from boardsafe.image import check_image  # noqa: E402
 
 
 def check_bootloader(b, path):
@@ -46,7 +47,7 @@ def main():
     args = parser.parse_args()
     b = board(args.board)
     try:
-        size = check_image(b, args.image)
+        size = check_image(b, args.image, BOARDS.values())
         check_bootloader(b, args.bootloader)
         check_table(b, args.partition_table)
     except (OSError, ValueError) as error:
@@ -63,7 +64,7 @@ def main():
         output = esptool(b, args.port, '--before', b.before, '--after', 'no_reset',
                          'read_flash', '0x8000', '0x1000', str(table), capture=True)
         try:
-            mac = verify_mac(b, output)
+            mac = verify_mac(b, output, BOARDS.values())
             try:
                 found = parse_partition_table(table.read_bytes())
             except ValueError:
@@ -73,7 +74,7 @@ def main():
     banks = [other.id for other in BOARDS.values() if found == other.layout()]
     if banks and not args.replace_existing_bank:
         raise SystemExit(f'Chip {mac} already holds a NanaCoin {banks[0]} bank and its ledger; refusing to erase. '
-                         'Use scripts/deploy.py to upgrade it.')
+                         'Use make update to upgrade it.')
     print(f'Verified {b.id} board MAC {mac}; existing firmware is {"NanaCoin " + banks[0] if banks else "not a NanaCoin bank"}.')
     # Erase and write in one esptool session (the S2 port re-enumerates between sessions).
     esptool(b, args.port, '--before', 'no_reset', '--after', 'hard_reset', 'write_flash', '--erase-all',
