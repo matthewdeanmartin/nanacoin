@@ -361,7 +361,8 @@ impl Worker {
         let (results_send, results) = mpsc::sync_channel(1);
         std::thread::Builder::new()
             .name("nanacoin-screen".into())
-            .stack_size(16 * 1024)
+            // An unoptimized desktop build needs far more stack than the board does.
+            .stack_size(if cfg!(target_os = "espidf") { 16 } else { 512 } * 1024)
             .spawn(move || {
                 while let Ok(notification) = receive.recv() {
                     let ok = deliver_with_resolver(&url, &notification, &resolver).is_ok();

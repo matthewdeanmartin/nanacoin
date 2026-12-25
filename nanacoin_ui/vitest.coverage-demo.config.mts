@@ -1,5 +1,5 @@
 import { defineConfig } from 'vitest/config';
 
 export default defineConfig({
-  test: { coverage: { provider: 'v8', reportsDirectory: 'coverage/demo' } },
+  test: { execArgv: ['--no-experimental-webstorage'], coverage: { provider: 'v8', reportsDirectory: 'coverage/demo' } },
 });
