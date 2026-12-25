@@ -21,7 +21,7 @@ help:
 	  'make certs     Generate local development TLS certificate files' \
 	  'make certs-check  Validate certificate/key compatibility without a board' \
 	  'make rotate-certs  Archive the current CA and generate a compatible replacement' 	  'make adopt-ca CA_DIR=dir  Sign with an existing household CA (e.g. mastomini); optional' \
-	  'make firmware BOARD=s3|s2  Build one bank firmware including Angular (no flashing); HTTP2=1 adds HTTP/2' \
+	  'make firmware BOARD=s3|s2  Build one bank firmware including Angular (no flashing); HTTP/2 is on for s3 (HTTP2=0 or 1 overrides)' \
 	  'make bundle    Build desktop server including Angular' \
 	  'make run-bundle  Serve UI + API locally on port 8080' \
 	  'make web-check Test bundled assets and deployment safety without a board' \

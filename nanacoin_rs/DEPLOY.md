@@ -2,7 +2,7 @@
 
 There is one bank today: **`BOARD=s3`**, `nanacoin.local`, an ESP32-S3 N16R8 with MAC
 `ac:a7:04:2c:2c:04`. Its ledger is real. The `s2` and `p4` profiles still build but have no board;
-the boards they once named now run housemetrics and mastomini.
+the boards they once named now run housemetrics and mastomini. The `s2` image has outgrown that board.
 
 [The board guide](../../microcontroller/miniframework/docs/BOARDS.md) explains the commands. What was installed before is in
 [DEPLOY_LOG.md](DEPLOY_LOG.md).
@@ -13,7 +13,7 @@ In Git Bash, in `nanacoin_rs/`:
 
 ```bash
 make check                              # the same gate as GitHub
-make firmware BOARD=s3                  # builds the site and the image; HTTP2=1 adds HTTP/2
+make firmware BOARD=s3                  # builds the site and the image; with HTTP/2 (HTTP2=0 leaves it out)
 make image-check BOARD=s3
 make update BOARD=s3 PORT=COM9
 make probe-board BOARD=s3 ADDRESS=192.168.1.158

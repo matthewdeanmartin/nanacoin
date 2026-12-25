@@ -16,9 +16,13 @@ features=esp32
 if [[ $board == s3 ]]; then
   features=esp32,coredump
 fi
-# HTTP and HTTPS are always built; HTTP2=1 adds HTTP/2 (browsers choose it
-# by ALPN during the TLS handshake).
-http2=${HTTP2:+,http2}
+# HTTP and HTTPS are always built; HTTP/2 is on for the S3 bank (browsers
+# choose it by ALPN) and off for the others, which have less memory. A cold
+# page took 2 s with it and 7 s without. HTTP2=1 or HTTP2=0 overrides.
+if [[ -z ${HTTP2:-} && $board == s3 ]]; then HTTP2=1; fi
+http2=
+if [[ ${HTTP2:-0} != 0 ]]; then http2=,http2; fi
+echo "HTTP/2: $([[ -n $http2 ]] && echo on || echo off)"
 if [[ $board == s2 ]]; then
   features=esp32,board-s2
   # The S2 Mini has one plain LED on GPIO15, not a WS2812 pixel; never
