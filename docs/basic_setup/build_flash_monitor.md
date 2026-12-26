@@ -8,7 +8,7 @@ Once per terminal window, note the leading dot:
 
 ```powershell
 . C:\github\microcontroller\idf-env.ps1
-cd C:\github\microcontroller\hello_wifi
+cd C:\github\microcontroller\demos\hello_wifi
 ```
 
 `idf.py` must run from the directory containing `CMakeLists.txt`. From anywhere

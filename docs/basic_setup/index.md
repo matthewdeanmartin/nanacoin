@@ -34,7 +34,7 @@ Once everything is set up, the cycle is:
 
 ```powershell
 . C:\github\microcontroller\idf-env.ps1   # once per terminal window
-cd C:\github\microcontroller\hello_wifi
+cd C:\github\microcontroller\demos\hello_wifi
 idf.py menuconfig                          # set WiFi credentials
 idf.py -p COM4 flash monitor               # BOOT/RESET on the board first
 ```

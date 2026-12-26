@@ -141,8 +141,8 @@ fn main() {
     let mut mail_files = vec![
         root.join(".env"),
         root.join("../.env"),
-        root.join("../../microcontroller/gamematcher/api/.env"),
-        root.join("../../microcontroller/gamematcher/.env"),
+        root.join("../../microcontroller/apps/gamematcher/api/.env"),
+        root.join("../../microcontroller/apps/gamematcher/.env"),
     ];
     println!("cargo:rerun-if-env-changed=MINIFRAMEWORK_ENV");
     if let Some(path) = std::env::var_os("MINIFRAMEWORK_ENV") {

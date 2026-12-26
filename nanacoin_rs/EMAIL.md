@@ -26,7 +26,7 @@ The API key is never part of the Angular bundle.
 - **Firmware:** the board has no runtime environment, so ESP32 builds embed the
   key. Build settings also accept `GAMEMATCHER_BREVO_API_KEY`, `BREVO_API_KEY`,
   and `BREVO_OTHER_KEY`, and search the crate and repository `.env` files,
-  `../microcontroller/gamematcher/api/.env` and `.env` (relative to the
+  `../microcontroller/apps/gamematcher/api/.env` and `.env` (relative to the
   repository), `MINIFRAMEWORK_ENV`, and the shared household `C:\github\.env`.
   Build environment values take precedence. Treat firmware images as secrets.
 
